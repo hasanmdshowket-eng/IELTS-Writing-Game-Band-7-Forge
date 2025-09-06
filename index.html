@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IELTS Writing Game — Band 7 Forge</title>
+<style>
+  :root{
+    /* Dark theme (default) */
+    --bg:#0b1220;
+    --panel:#0f1830;
+    --ink:#e7e9f1;
+    --ink-dim:#b9c0d4;
+    --muted:#93a4c8;
+    --line:#1a2442;
+    --brand:#5aa0ff;
+    --brand-2:#7cc8ff;
+    --success:#48d27c;
+    --warn:#f59e0b;
+    --danger:#ef4444;
+    --shadow:0 10px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(121,162,255,.06);
+    --r:16px;
+
+    /* Typography: Times-like stack */
+    --font:"Times New Roman","Nimbus Roman","Liberation Serif","Times","Merriweather",serif;
+
+    /* Inputs */
+    --input-bg:#0b1530;
+    --input-bd:#293a6d;
+  }
+  /* Light theme overrides */
+  :root.light{
+    --bg:#f5f7fb;
+    --panel:#ffffff;
+    --ink:#1c2330;
+    --ink-dim:#4a5367;
+    --muted:#5a6b8f;
+    --line:#dbe3f3;
+    --brand:#1f66ff;
+    --brand-2:#5aa0ff;
+    --shadow:0 10px 30px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.03);
+    --input-bg:#fff;
+    --input-bd:#c9d6ef;
+  }
+
+  html,body{height:100%}
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 70% -10%, rgba(90,160,255,.15), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(124,200,255,.10), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    line-height:1.5;
+    letter-spacing:.1px;
+  }
+  :root.light body{
+    background:var(--bg);
+  }
+
+  /* Top bar */
+  .top{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 18px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+    position:sticky; top:0; z-index:50;
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-weight:700}
+  .logo .badge{
+    width:28px;height:28px;display:grid;place-items:center;
+    border-radius:8px;background:rgba(90,160,255,.16);
+    box-shadow:inset 0 0 0 1px rgba(90,160,255,.25);
+  }
+  .title{font-size:20px;letter-spacing:.2px;white-space:nowrap}
+  .flex{flex:1}
+  .top-actions{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{
+    appearance:none;border:1px solid var(--line); background:rgba(255,255,255,.03);
+    color:var(--ink); padding:10px 14px; border-radius:12px; cursor:pointer;
+    box-shadow:var(--shadow); transition:.2s transform, .2s background, .2s border-color;
+    font-size:14px;
+  }
+  .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.06); border-color:#263358}
+  :root.light .btn:hover{background:#f3f6ff; border-color:#b8c9ee}
+  .btn.primary{border-color:rgba(90,160,255,.55); background:linear-gradient(180deg, rgba(90,160,255,.22), rgba(90,160,255,.10));}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:6px 9px; font-size:13px; border-radius:10px}
+  .btn.success{background:linear-gradient(180deg, rgba(72,210,124,.25), rgba(72,210,124,.1)); border-color:rgba(72,210,124,.5)}
+  .btn.warn{background:linear-gradient(180deg, rgba(245,158,11,.2), rgba(245,158,11,.08)); border-color:rgba(245,158,11,.5)}
+
+  .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+
+  /* Mission bar */
+  .mission{
+    display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:var(--r);
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+    box-shadow:var(--shadow);
+  }
+  .mission-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .goal{padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--ink-dim); font-size:14px}
+
+  /* Switches */
+  .switch{display:inline-flex; align-items:center; gap:10px; color:var(--ink-dim); font-size:14px}
+  .switch input{display:none}
+  .slider{
+    width:46px;height:26px;border-radius:999px;background:#1b2748;border:1px solid #2a3a6a;
+    position:relative;display:inline-block;cursor:pointer; transition:.25s;
+  }
+  .slider::after{
+    content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%;
+    background:linear-gradient(180deg, #cfe3ff, #9fc1ff); box-shadow:0 2px 6px rgba(0,0,0,.35);
+    transition:.25s;
+  }
+  input:checked + .slider{background:#22406f; border-color:#3c63a6}
+  input:checked + .slider::after{left:23px}
+  :root.light .slider{background:#eef3ff; border-color:#c9d6ef}
+  :root.light input:checked + .slider{background:#d8e5ff; border-color:#b9cffd}
+
+  /* KPIs */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:6px}
+  .kpi{
+    border:1px solid var(--line); border-radius:14px; padding:14px; background:rgba(255,255,255,.03);
+    min-height:86px; box-shadow:var(--shadow);
+  }
+  .kpi h4{margin:0 0 6px 0; font-size:13px; color:var(--muted); font-weight:700; letter-spacing:.3px}
+  .kpi .big{font-size:32px; font-weight:700}
+
+  /* Tabs */
+  .tabs{
+    display:flex; gap:10px; overflow:auto; padding:14px 2px 0; margin-top:14px; scrollbar-width:none;
+  }
+  .tab{padding:10px 12px; border-radius:12px; border:1px solid var(--line); color:var(--ink-dim); background:rgba(255,255,255,.02); white-space:nowrap; cursor:pointer}
+  .tab.active{color:var(--ink); border-color:rgba(90,160,255,.5); background:linear-gradient(180deg, rgba(90,160,255,.18), rgba(90,160,255,.08))}
+  .panel{display:none; padding:14px 0}
+  .panel.active{display:block}
+
+  /* Cards */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .card{
+    border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.03);
+    padding:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; min-height:160px;
+  }
+  .card h3{margin:0 0 10px 0; font-size:20px}
+  .card p{margin:0 0 16px 0; color:var(--ink-dim)}
+  .card .actions{margin-top:auto}
+  .pill{display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); font-size:12px}
+
+  /* Inputs */
+  textarea, input[type="text"], select{
+    width:100%; background:var(--input-bg); border:1px solid var(--input-bd); color:var(--ink); border-radius:12px;
+    padding:10px 12px; font-family:var(--font); font-size:15px; outline:none;
+  }
+  textarea{min-height:110px; resize:vertical}
+  label small{color:var(--ink-dim)}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .hint{color:var(--ink-dim); font-size:13px}
+  .ok{color:var(--success)} .bad{color:var(--danger)} .warn{color:var(--warn)}
+
+  /* Progress chip */
+  .level{
+    display:flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--line);
+    border-radius:999px; color:var(--ink-dim); font-size:13px; background:rgba(255,255,255,.02)
+  }
+  .bar{width:120px; height:8px; background:#1b2544; border-radius:999px; overflow:hidden; border:1px solid #24325c}
+  .bar > i{display:block; height:100%; width:20%; background:linear-gradient(90deg, #5aa0ff, #7cc8ff)}
+  :root.light .bar{background:#e7edfb; border-color:#c9d6ef}
+
+  /* Modal */
+  dialog{
+    width:min(860px, 94vw); border:none; border-radius:18px; color:var(--ink);
+    background:linear-gradient(180deg, var(--panel), var(--panel));
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(90,160,255,.15); padding:0;
+  }
+  dialog::backdrop{background:rgba(2,6,18,.7); backdrop-filter:blur(3px)}
+  .modal-hd{padding:18px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center}
+  .modal-bd{padding:18px 20px}
+  .close{background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:6px 10px; cursor:pointer}
+
+  /* Review flashcards */
+  .flash{display:grid; gap:10px; border:1px dashed #2a3c6f; padding:12px; border-radius:12px}
+  .flash h4{margin:0}
+  :root.light .flash{border-color:#c9d6ef}
+
+  /* Mini bars */
+  .miniBar{height:10px;border-radius:999px;background:#19264a;border:1px solid #2b3c70; overflow:hidden}
+  .miniBar > i{display:block;height:100%; background:linear-gradient(90deg, #5aa0ff, #7cc8ff)}
+  :root.light .miniBar{background:#e7edfb; border-color:#c9d6ef}
+
+  /* Print */
+  @media print{
+    header, .tabs, .mission, .top-actions{display:none !important}
+    body{background:white; color:#000}
+    .wrap{max-width:700px}
+  }
+
+  /* Responsive */
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    .bar{width:90px}
+    .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <header class="top" role="banner">
+    <div class="logo">
+      <div class="badge">📝</div>
+      <div class="title">IELTS Writing Game — Band 7 Forge</div>
+    </div>
+    <div class="level" aria-label="Level and XP">
+      <span>Lv 1 · 0 XP</span>
+      <span class="bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="flex"></div>
+    <div class="top-actions" role="toolbar" aria-label="Exports">
+      <button class="btn ghost" id="toggleTheme">🌙/☀️ Theme</button>
+      <button class="btn ghost" id="openTimer">Timer</button>
+      <button class="btn ghost" id="printDrafts">Print Drafts</button>
+      <button class="btn ghost" id="exportCsvBtn">Export CSV</button>
+      <button class="btn ghost" id="downloadDraftsBtn">Download Drafts (.txt)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="mission" aria-label="Mission">
+      <div class="mission-row">
+        <span class="goal">Goal: Writing Band 7 — Task 1 (overview + key features) · Task 2 (clear position + development)</span>
+        <div class="flex"></div>
+        <button class="btn primary" id="dailyBtn">Start Daily Mission</button>
+        <label class="switch" title="Strict timing">
+          <input type="checkbox" id="strictTiming" checked>
+          <span class="slider" aria-hidden="true"></span><span>Strict timing</span>
+        </label>
+        <label class="switch" title="Spaced repetition">
+          <input type="checkbox" id="spacedRep" checked>
+          <span class="slider" aria-hidden="true"></span><span>Spaced repetition</span>
+        </label>
+      </div>
+
+      <div class="kpis" role="region" aria-label="Progress">
+        <div class="kpi"><h4>Checklists met</h4><div class="big" id="kpiCheck">0/0</div></div>
+        <div class="kpi"><h4>Words written</h4><div class="big" id="kpiWords">0</div></div>
+        <div class="kpi"><h4>Lexical variety</h4><div class="big" id="kpiLex">—</div></div>
+        <div class="kpi"><h4>Review due</h4><div class="big" id="kpiReview">0</div></div>
+      </div>
+
+      <nav class="tabs" aria-label="Main sections" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-panel="p1">Sentence Types</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p2">Linking Words</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p3">Task 1 — Chart Crackdown</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p4">Task 2 — Essay Forge</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p5">Review</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p6">Analytics</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="p7">Settings</button>
+      </nav>
+    </section>
+
+    <!-- Panels -->
+    <section id="p1" class="panel active" role="tabpanel" aria-label="Sentence Types">
+      <div class="grid">
+        <article class="card">
+          <h3>Identify the Sentence</h3>
+          <p>Choose: simple · compound · complex · compound-complex.</p>
+          <div class="actions"><button class="btn" id="playIdentify">Play</button></div>
+        </article>
+        <article class="card">
+          <h3>Combine Clauses</h3>
+          <p>Turn two clauses into a target type.</p>
+          <div class="actions"><button class="btn" id="playCombine">Play</button></div>
+        </article>
+        <article class="card">
+          <h3>Transform &amp; Upgrade</h3>
+          <p>Rewrite basic → complex/relative/participle.</p>
+          <div class="actions"><button class="btn" id="playTransform">Play</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p2" class="panel" role="tabpanel" aria-label="Linking Words">
+      <div class="grid">
+        <article class="card">
+          <h3>Find the Function</h3>
+          <p>Match a sentence to the correct linker function (contrast, result, example…).</p>
+          <div class="actions"><button class="btn" id="playLinkers">Play</button></div>
+        </article>
+        <article class="card">
+          <h3>Variety Coach</h3>
+          <p>Paste a paragraph → detect overuse → swap suggestions.</p>
+          <div class="actions"><button class="btn" id="openVariety">Open</button></div>
+        </article>
+        <article class="card">
+          <h3>Paraphrase Starters</h3>
+          <p>Upgrade “there is/are” and “it is” openings into precise frames.</p>
+          <div class="actions"><button class="btn" id="playPara">Play</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p3" class="panel" role="tabpanel" aria-label="Task 1 — Chart Crackdown">
+      <div class="grid">
+        <article class="card">
+          <h3>Chart ID Stepper (SECTORS)</h3>
+          <p>Type → Units/Range → Comparatives → Trends → Outliers → References → Overview.</p>
+          <div class="actions"><button class="btn" id="openStepper">Open</button></div>
+        </article>
+        <article class="card">
+          <h3>Overview Builder</h3>
+          <p>Craft a one-sentence overview before details (Band-7 habit).</p>
+          <div class="actions"><button class="btn" id="openOverview">Open</button></div>
+        </article>
+        <article class="card">
+          <h3>Detail Paragraph Coach</h3>
+          <p>Group categories, compare, and anchor with key numbers.</p>
+          <div class="actions"><button class="btn" id="openDetail">Open</button></div>
+        </article>
+        <article class="card">
+          <h3>Mini Writer (150–190 words)</h3>
+          <p>Assemble full Task 1 report from your SECTORS notes.</p>
+          <div class="actions"><button class="btn" id="openMini">Open</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p4" class="panel" role="tabpanel" aria-label="Task 2 — Essay Forge">
+      <div class="grid">
+        <article class="card">
+          <h3>Question Classifier</h3>
+          <p>Identify type: opinion · discuss · adv/ disadv · problem/solution · two-part.</p>
+          <div class="actions"><button class="btn" id="openQType">Try</button></div>
+        </article>
+        <article class="card">
+          <h3>Thesis &amp; Plan</h3>
+          <p>Position → 2–3 reasons → 1 counter-argument.</p>
+          <div class="actions"><button class="btn" id="openPlan">Plan</button></div>
+        </article>
+        <article class="card">
+          <h3>Paragraph Forge</h3>
+          <p>Topic → Evidence → Explanation. Save as draft.</p>
+          <div class="actions"><button class="btn" id="openForge">Forge</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p5" class="panel" role="tabpanel" aria-label="Review">
+      <div class="grid">
+        <article class="card">
+          <h3>Spaced Review</h3>
+          <p>Cards generated from common errors (linkers, grammar, collocations).</p>
+          <div class="actions"><button class="btn" id="openReview">Start</button></div>
+        </article>
+        <article class="card">
+          <h3>Band Checklist</h3>
+          <p>Task Achievement · Coherence/Cohesion · Lexical Resource · Grammar Range &amp; Accuracy.</p>
+          <div class="actions"><button class="btn" id="openChecklist">Open</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p6" class="panel" role="tabpanel" aria-label="Analytics">
+      <div class="grid">
+        <article class="card">
+          <h3>Metrics</h3>
+          <p>Lexical variety, linkers diversity, sentence-length profile. Paste text below.</p>
+          <div class="actions"><button class="btn" id="openAnalytics">View</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="p7" class="panel" role="tabpanel" aria-label="Settings">
+      <div class="grid">
+        <article class="card">
+          <h3>Typography</h3>
+          <p>Times-style serif by default. Switch if needed.</p>
+          <div class="actions"><button class="btn" id="toggleFont">Toggle Serif Stack</button></div>
+        </article>
+        <article class="card">
+          <h3>Reset Data</h3>
+          <p>Clear progress, reviews, and drafts.</p>
+          <div class="actions"><button class="btn warn" id="resetData">Reset</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- One reusable modal -->
+  <dialog id="modal">
+    <div class="modal-hd">
+      <strong id="modalTitle">Activity</strong>
+      <div id="modalTimer" class="hint"></div>
+      <button class="close" id="closeModal" aria-label="Close">Close</button>
+    </div>
+    <div class="modal-bd" id="modalBody"></div>
+  </dialog>
+
+<script>
+/* ---------------------------
+   DATA: prompts & drills
+--------------------------- */
+
+const sentenceTypeItems = [
+  {text:"Many students study at night.", type:"simple", why:"One independent clause."},
+  {text:"Many students study at night, and they drink coffee.", type:"compound", why:"Two independent clauses joined by a coordinator (and)."},
+  {text:"Although many students study at night, they perform well in morning classes.", type:"complex", why:"Subordinate clause + independent clause."},
+  {text:"While some study at night, others prefer the morning, and both groups succeed.", type:"compound-complex", why:"Subordinate + two independent clauses."},
+  {text:"The figures increased sharply in 2018.", type:"simple", why:"One independent clause."},
+  {text:"The numbers fell in 2015, but they recovered the following year.", type:"compound", why:"Two independents + but."},
+  {text:"Because the sample size was small, the trend is uncertain.", type:"complex", why:"Because-clause + independent clause."},
+  {text:"If the policy changes, costs may drop, and households will benefit.", type:"compound-complex", why:"Subordinate if-clause + two independents."},
+  {text:"Sales were steady; demand did not fluctuate.", type:"compound", why:"Two independents joined with a semicolon."},
+  {text:"People who exercise regularly tend to sleep better.", type:"complex", why:"Relative clause (who exercise regularly)."},
+];
+
+const combineTasks = [
+  {
+    a:"The internet penetration rose by 20%.",
+    b:"The cost of devices decreased.",
+    target:"complex",
+    hint:"Use because/as/since.",
+    good:["Because the cost of devices decreased, internet penetration rose by 20%.","Internet penetration rose by 20% because the cost of devices decreased."]
+  },
+  {
+    a:"Recycling rates improved.",
+    b:"The city launched a public campaign.",
+    target:"complex",
+    hint:"Use after/when/as soon as.",
+    good:["Recycling rates improved after the city launched a public campaign.","After the city launched a public campaign, recycling rates improved."]
+  },
+  {
+    a:"The figures were volatile in 2010.",
+    b:"They stabilised in 2012.",
+    target:"compound",
+    hint:"Use and/but/so.",
+    good:["The figures were volatile in 2010, but they stabilised in 2012.","The figures were volatile in 2010, and they stabilised in 2012."]
+  },
+];
+
+const transformTasks = [
+  {base:"The company introduced a new policy. It reduced plastic packaging.", target:"relative", must:["which","that"], model:"The company introduced a new policy which reduced plastic packaging."},
+  {base:"The prices fell quickly. They reached a low in March.", target:"participle", must:["reaching"], model:"Prices fell quickly, reaching a low in March."},
+  {base:"Tourists visit the island. They are attracted by its beaches.", target:"relative", must:["who","that"], model:"Tourists who are attracted by its beaches visit the island."},
+];
+
+const linkerFunctionItems = [
+  {sentence:"The costs were high; ___ , demand remained strong.", key:"contrast", options:["however","therefore","for example"]},
+  {sentence:"The government increased taxes; ___ , smoking rates fell.", key:"result", options:["as a result","moreover","in contrast"]},
+  {sentence:"Several solutions exist; ___ , public transport subsidies.", key:"example", options:["for example","however","consequently"]},
+  {sentence:"The plan is promising; ___ , funding is limited.", key:"qualification", options:["nevertheless","for instance","thus"]},
+];
+
+const linkerMap = {
+  "however":["nevertheless","nonetheless","even so","yet","still"],
+  "moreover":["furthermore","in addition","additionally","what is more"],
+  "therefore":["consequently","thus","as a result","hence"],
+  "because":["since","as","given that"],
+  "in contrast":["by contrast","conversely","on the other hand"],
+  "for example":["for instance","to illustrate"],
+  "although":["though","even though","whereas"],
+  "however,":["nevertheless,","nonetheless,"]
+};
+
+const paraphraseStarters = [
+  {bad:"There is a significant increase in car ownership.", good:"Car ownership increases significantly."},
+  {bad:"It is clear that smartphones are widely used among teenagers.", good:"Smartphones are widely used among teenagers."},
+  {bad:"There are several reasons for traffic congestion.", good:"Several reasons explain traffic congestion."},
+  {bad:"It is important to invest in renewable energy.", good:"Investing in renewable energy is important."}
+];
+
+/* ----- TASK 1 sample datasets ----- */
+const charts = [
+  {
+    id:"t1_line",
+    title:"Internet users by region, 2000–2020",
+    type:"line",
+    unit:"percent of population",
+    years:[2000,2005,2010,2015,2020],
+    series:{
+      "Asia":[8,15,28,45,62],
+      "Europe":[20,45,65,78,86],
+      "Africa":[2,5,10,20,40]
+    }
+  },
+  {
+    id:"t1_bar",
+    title:"Household spending on food (% of income) in 2019",
+    type:"bar",
+    unit:"percent",
+    categories:["Country A","Country B","Country C","Country D"],
+    values:[18,11,26,15]
+  },
+  {
+    id:"t1_table",
+    title:"Modal share of urban trips in City X (2024)",
+    type:"table",
+    unit:"percent",
+    rows:[
+      {mode:"Car", share:42},
+      {mode:"Bus", share:28},
+      {mode:"Metro", share:18},
+      {mode:"Bike", share:7},
+      {mode:"Walk", share:5},
+    ]
+  }
+];
+
+/* ----- TASK 2 prompts ----- */
+const task2Prompts = [
+  {id:"op1", type:"opinion", text:"Some people think university education should be free for everyone. To what extent do you agree or disagree?"},
+  {id:"dbv1", type:"discuss", text:"Some believe that online learning is as effective as classroom teaching, while others think it can never replace the classroom. Discuss both views and give your own opinion."},
+  {id:"ps1", type:"problem-solution", text:"Many cities face serious traffic congestion. What are the problems caused by this, and what solutions can be implemented?"},
+  {id:"ad1", type:"advantages-disadvantages", text:"In many countries, working from home has become common. Do the advantages of this development outweigh the disadvantages?"},
+  {id:"tp1", type:"two-part", text:"Nowadays more people choose to travel alone. Why is this happening? Is this a positive or negative trend?"}
+];
+
+/* ---------------------------
+   UTILITIES
+--------------------------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function downloadBlob(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function tokenize(text){
+  return text.toLowerCase().replace(/[^\w\s'-]/g,' ').split(/\s+/).filter(Boolean);
+}
+function countWords(text){ return tokenize(text).length; }
+function ttr(text){ const t=tokenize(text); if(!t.length) return 0; return (new Set(t)).size/t.length; }
+function sentenceSplit(text){ return text.split(/(?<=[\.!?])\s+/).filter(Boolean); }
+function linkerStats(text){
+  const linkers = Object.keys(linkerMap).concat(["however","moreover","therefore","in addition","on the other hand","as a result","for example","for instance","consequently","thus","nevertheless","nonetheless","although","though","even though","since","because","whereas","in contrast"]);
+  const lower = text.toLowerCase();
+  const counts = {};
+  linkers.forEach(l=>{
+    const re = new RegExp("\\b"+l.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"\\b","g");
+    const m = lower.match(re);
+    if(m) counts[l]=(counts[l]||0)+m.length;
+  });
+  return counts;
+}
+function updateKPIsFromText(text){
+  const words = countWords(text);
+  const prev = JSON.parse(localStorage.getItem('forgeState')||'{}');
+  const s = { ...prev, words: (prev.words||0)+words, lex: ttr(text).toFixed(2) };
+  localStorage.setItem('forgeState', JSON.stringify(s));
+  setKPI('kpiWords', s.words);
+  setKPI('kpiLex', s.lex);
+}
+function setKPI(id,val){ document.getElementById(id).textContent = val; }
+
+/* ---------------------------
+   TABS + MODAL + TIMER
+--------------------------- */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t=>{
+  t.addEventListener('click', ()=>{
+    tabs.forEach(x=>{x.classList.remove('active'); x.setAttribute('aria-selected','false')});
+    panels.forEach(p=>p.classList.remove('active'));
+    t.classList.add('active'); t.setAttribute('aria-selected','true');
+    document.getElementById(t.dataset.panel).classList.add('active');
+  });
+});
+
+const modal = $('#modal');
+const modalTitle = $('#modalTitle');
+const modalBody = $('#modalBody');
+const modalTimer = $('#modalTimer');
+$('#closeModal').addEventListener('click', ()=>{ stopCountdown(); modal.close(); });
+
+let countdownId=null;
+function injectTimerIfStrict(totalSeconds){
+  if(!$('#strictTiming').checked) { modalTimer.textContent=""; return; }
+  startCountdown(totalSeconds);
+}
+function startCountdown(total){
+  stopCountdown();
+  let remain = total;
+  modalTimer.textContent = fmt(remain);
+  countdownId = setInterval(()=>{
+    remain--; modalTimer.textContent = fmt(Math.max(0,remain));
+    if(remain<=0){ stopCountdown(); modalTimer.innerHTML = `<span class="warn">Time!</span>`; }
+  },1000);
+}
+function stopCountdown(){ if(countdownId){ clearInterval(countdownId); countdownId=null; } }
+function fmt(s){ const m = Math.floor(s/60).toString().padStart(2,'0'); const ss=(s%60).toString().padStart(2,'0'); return `⏱️ ${m}:${ss}`; }
+
+/* ---------------------------
+   KPI init + top actions
+--------------------------- */
+const state = JSON.parse(localStorage.getItem('forgeState')||'{}');
+setKPI('kpiCheck', state.checklists||'0/0');
+setKPI('kpiWords', state.words||0);
+setKPI('kpiLex', state.lex||'—');
+setKPI('kpiReview', state.review||0);
+
+$('#dailyBtn').addEventListener('click', ()=>{
+  const r = (state.review||0) + 1;
+  const s = { ...state, review:r };
+  localStorage.setItem('forgeState', JSON.stringify(s));
+  setKPI('kpiReview', r);
+  alert('Daily mission: 1 × Sentence Types, 1 × Linkers, 1 × Overview.');
+});
+
+$('#exportCsvBtn').addEventListener('click', ()=>{
+  const now = JSON.parse(localStorage.getItem('forgeState')||'{}');
+  const rows = [
+    ['metric','value'],
+    ['checklists', $('#kpiCheck').textContent],
+    ['words', $('#kpiWords').textContent],
+    ['lexical_variety', $('#kpiLex').textContent],
+    ['review_due', $('#kpiReview').textContent]
+  ];
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadBlob(new Blob([csv], {type:'text/csv'}), 'band7-forge-metrics.csv');
+});
+
+$('#downloadDraftsBtn').addEventListener('click', ()=>{
+  const drafts = JSON.parse(localStorage.getItem('drafts')||'[]');
+  const text = drafts.length ? drafts.map((d,i)=>`# Draft ${i+1} (${d.type})\n${d.text}\n\n`).join('') : 'No drafts yet.';
+  downloadBlob(new Blob([text], {type:'text/plain'}), 'drafts.txt');
+});
+
+/* Print drafts */
+$('#printDrafts').addEventListener('click', ()=>{
+  const drafts = JSON.parse(localStorage.getItem('drafts')||'[]');
+  const html = `
+  <html><head><title>Drafts</title>
+  <style>body{font-family: "Times New Roman",serif; margin:40px; line-height:1.4}
+  h2{margin:0 0 10px} .draft{margin:0 0 24px} hr{border:0;border-top:1px solid #888;margin:18px 0}</style>
+  </head><body>
+  <h2>IELTS Drafts</h2>
+  ${drafts.length ? drafts.map((d,i)=>`<div class="draft"><h3>Draft ${i+1} — ${d.type}</h3><p>${d.text.replace(/\n/g,'<br>')}</p><hr/></div>`).join('') : '<p>No drafts yet.</p>'}
+  </body></html>`;
+  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.focus(); w.print();
+});
+
+/* Theme toggle + persistence */
+(function initTheme(){
+  const persisted = localStorage.getItem('theme') || 'dark';
+  if(persisted==='light') document.documentElement.classList.add('light');
+})();
+$('#toggleTheme').addEventListener('click', ()=>{
+  document.documentElement.classList.toggle('light');
+  localStorage.setItem('theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+});
+
+/* Timer modal */
+$('#openTimer').addEventListener('click', ()=>{
+  modalTitle.textContent = "Exam Timer";
+  modalBody.innerHTML = `
+    <div class="row">
+      <button class="btn" data-min="20">Task 1 — 20 min</button>
+      <button class="btn" data-min="40">Task 2 — 40 min</button>
+    </div>
+    <div style="margin-top:10px"><button class="btn success" id="stopT">Stop</button></div>
+    <p class="hint" style="margin-top:8px">The timer floats at the top of each activity (if “Strict timing” is on).</p>
+  `;
+  $$('#modalBody [data-min]').forEach(b=>b.onclick=()=>startCountdown(parseInt(b.dataset.min,10)*60));
+  $('#stopT').onclick = ()=>stopCountdown();
+  modal.showModal();
+});
+
+/* ---------------------------
+   Sentence Types — Identify
+--------------------------- */
+$('#playIdentify').addEventListener('click', ()=>{
+  let i = 0, correct=0;
+  function render(){
+    const item = sentenceTypeItems[i];
+    modalTitle.textContent = "Identify the Sentence";
+    modalBody.innerHTML = `
+      <p><span class="pill">Task:</span> Decide the sentence type.</p>
+      <div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:rgba(255,255,255,.02)">${item.text}</div>
+      <div class="row">
+        <button class="btn small" data-a="simple">simple</button>
+        <button class="btn small" data-a="compound">compound</button>
+        <button class="btn small" data-a="complex">complex</button>
+        <button class="btn small" data-a="compound-complex">compound-complex</button>
+      </div>
+      <div id="fb" class="hint" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:14px">Item ${i+1} of ${sentenceTypeItems.length} · Score: <b>${correct}</b></div>
+    `;
+    $$('#modalBody .btn.small').forEach(b=>{
+      b.onclick = ()=>{
+        const ans = b.dataset.a;
+        const good = ans===item.type;
+        $('#fb').innerHTML = (good? `<span class="ok">Correct.</span>` : `<span class="bad">Try again.</span>`) + " " + item.why;
+        if(good){ correct++; setTimeout(()=>{ i++; if(i<sentenceTypeItems.length){render()} else {finish();} }, 600);}
+      }
+    });
+  }
+  function finish(){
+    $('#modalBody').innerHTML = `
+      <h3>Great work</h3>
+      <p>You scored <b>${correct}/${sentenceTypeItems.length}</b>.</p>
+      <p class="hint">Band-7 essays vary sentence types naturally—aim for a balanced mix.</p>
+    `;
+  }
+  render(); modal.showModal(); injectTimerIfStrict(5*60);
+});
+
+/* ---------------------------
+   Sentence Types — Combine
+--------------------------- */
+$('#playCombine').addEventListener('click', ()=>{
+  let idx = 0, sc=0;
+  function draw(){
+    const t = combineTasks[idx];
+    modalTitle.textContent = "Combine Clauses → " + t.target.toUpperCase();
+    modalBody.innerHTML = `
+      <p><span class="pill">Goal:</span> Join the clauses to form a <b>${t.target}</b> sentence.</p>
+      <div class="row">
+        <div><label><small>Clause A</small></label><textarea id="ca" readonly>${t.a}</textarea></div>
+        <div><label><small>Clause B</small></label><textarea id="cb" readonly>${t.b}</textarea></div>
+      </div>
+      <label><small>Your sentence</small></label>
+      <textarea id="combo" placeholder="Type your joined sentence here..."></textarea>
+      <div class="hint">Hint: ${t.hint}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn success" id="checkCombo">Check</button>
+        <button class="btn" id="showModel">Show model</button>
+      </div>
+      <div id="cfb" class="hint" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:12px">Item ${idx+1} of ${combineTasks.length} · Score: <b>${sc}</b></div>
+    `;
+    $('#checkCombo').onclick = ()=>{
+      const s = $('#combo').value.trim();
+      const ok = t.good.some(m=>similar(s,m));
+      $('#cfb').innerHTML = ok ? `<span class="ok">Nice—acceptable ${t.target} sentence.</span>` : `<span class="bad">Not quite.</span> Check subordinator/coordination and comma placement.`;
+      if(ok){ sc++; setTimeout(()=>{ idx++; if(idx<combineTasks.length){draw()} else { end(); }},600); }
+    };
+    $('#showModel').onclick = ()=>{ $('#cfb').innerHTML = `<b>Models:</b><br>• ${t.good.join("<br>• ")}`; };
+  }
+  function end(){ $('#modalBody').innerHTML = `<h3>Done</h3><p>You solved <b>${sc}/${combineTasks.length}</b>.</p>`; }
+  modal.showModal(); draw(); injectTimerIfStrict(6*60);
+});
+function similar(a,b){
+  return a.toLowerCase().replace(/\s+/g,' ').includes(
+    b.toLowerCase().replace(/\s+/g,' ')
+  ) || levenshtein(a,b) <= Math.max(6, Math.floor(b.length*0.25));
+}
+function levenshtein(a,b){
+  const an=a.length, bn=b.length; if(!an) return bn; if(!bn) return an;
+  const matrix=Array.from({length:bn+1},(_,i)=>[i]);
+  for(let j=0;j<=an;j++) matrix[0][j]=j;
+  for(let i=1;i<=bn;i++){
+    for(let j=1;j<=an;j++){
+      const cost = b.charAt(i-1)===a.charAt(j-1)?0:1;
+      matrix[i][j] = Math.min(matrix[i-1][j]+1, matrix[i][j-1]+1, matrix[i-1][j-1]+cost);
+    }
+  }
+  return matrix[bn][an];
+}
+
+/* ---------------------------
+   Sentence Types — Transform
+--------------------------- */
+$('#playTransform').addEventListener('click', ()=>{
+  let i=0, good=0;
+  function render(){
+    const t = transformTasks[i];
+    modalTitle.textContent = "Transform & Upgrade → " + t.target.toUpperCase();
+    modalBody.innerHTML = `
+      <p><span class="pill">Base:</span> ${t.base}</p>
+      <label><small>Rewrite into a ${t.target} sentence</small></label>
+      <textarea id="rew"></textarea>
+      <div class="hint">Must include: ${t.must.join(", ")} (or an equivalent form).</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn success" id="chkR">Check</button>
+        <button class="btn" id="showR">Show model</button>
+      </div>
+      <div id="rfb" class="hint" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:12px">Item ${i+1} of ${transformTasks.length} · Correct: <b>${good}</b></div>
+    `;
+    $('#chkR').onclick=()=>{
+      const s=$('#rew').value.toLowerCase();
+      const has = t.must.some(m=>s.includes(m));
+      $('#rfb').innerHTML = has? `<span class="ok">Looks good.</span>`:`<span class="bad">Check the target form.</span>`;
+      if(has){good++; setTimeout(()=>{i++; if(i<transformTasks.length){render()} else finish();},600);}
+    };
+    $('#showR').onclick=()=>{$('#rfb').innerHTML = `<b>Model:</b> ${t.model}`;}
+  }
+  function finish(){ $('#modalBody').innerHTML = `<h3>Done</h3><p>Correct: <b>${good}/${transformTasks.length}</b>.</p>`}
+  render(); modal.showModal(); injectTimerIfStrict(5*60);
+});
+
+/* ---------------------------
+   Linking Words — Function match
+--------------------------- */
+$('#playLinkers').addEventListener('click', ()=>{
+  let i=0, score=0;
+  function draw(){
+    const item = linkerFunctionItems[i];
+    modalTitle.textContent = "Linking Words — Find the Function";
+    modalBody.innerHTML = `
+      <p>${item.sentence}</p>
+      <div class="row">
+        ${item.options.map(o=>`<button class="btn small" data-l="${o}">${o}</button>`).join('')}
+      </div>
+      <div id="lfb" class="hint" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:12px">Item ${i+1} of ${linkerFunctionItems.length} · Score: <b>${score}</b></div>
+    `;
+    $$('#modalBody .btn.small').forEach(b=>{
+      b.onclick=()=>{
+        const ok = checkFunction(b.dataset.l, item.key);
+        $('#lfb').innerHTML = ok? `<span class="ok">Correct.</span>`:`<span class="bad">Function mismatch.</span>`;
+        if(ok){ score++; setTimeout(()=>{ i++; if(i<linkerFunctionItems.length){draw()} else end(); },600);}
+      }
+    })
+  }
+  function checkFunction(linker, key){
+    const cat = {
+      contrast:["however","nevertheless","in contrast","on the other hand"],
+      result:["therefore","as a result","consequently","thus","hence"],
+      example:["for example","for instance","to illustrate"],
+      qualification:["nevertheless","nonetheless","however","even so","still"]
+    };
+    return (cat[key]||[]).includes(linker);
+  }
+  function end(){ $('#modalBody').innerHTML = `<h3>Finished</h3><p>You scored <b>${score}/${linkerFunctionItems.length}</b>.</p><p class="hint">Rule: <b>1 purpose = 1 linker</b>.</p>`}
+  draw(); modal.showModal(); injectTimerIfStrict(4*60);
+});
+
+/* ---------------------------
+   Linking Words — Variety Coach
+--------------------------- */
+$('#openVariety').addEventListener('click', ()=>{
+  modalTitle.textContent = "Variety Coach";
+  modalBody.innerHTML = `
+    <label><small>Paste a paragraph</small></label>
+    <textarea id="varText" placeholder="Paste or type your paragraph here..."></textarea>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <button class="btn success" id="scanVar">Analyse</button>
+      <button class="btn" id="swapVar">Suggest Swaps</button>
+    </div>
+    <div id="varOut" class="hint"></div>
+  `;
+  $('#scanVar').onclick = ()=>{
+    const text = $('#varText').value;
+    const counts = linkerStats(text);
+    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    let html = `<p><b>Detected linkers:</b> ${total? '' : 'none'}</p>`;
+    for(const [k,v] of Object.entries(counts)){
+      const pct = Math.round((v/Math.max(total,1))*100);
+      html += `<div>${k}: ${v} <div class="miniBar"><i style="width:${pct}%"></i></div></div>`;
+    }
+    $('#varOut').innerHTML = html;
+  };
+  $('#swapVar').onclick = ()=>{
+    const text = $('#varText').value;
+    let suggestions = [];
+    for(const [k,alts] of Object.entries(linkerMap)){
+      const re = new RegExp("\\b"+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"\\b","gi");
+      const count = (text.match(re)||[]).length;
+      if(count>=2){
+        suggestions.push(`<b>${k}</b> appears ${count}× → try: ${alts.slice(0,3).join(", ")}`);
+      }
+    }
+    $('#varOut').innerHTML = suggestions.length? suggestions.map(s=>`<div>• ${s}</div>`).join("") : "No overuse found.";
+  };
+  modal.showModal();
+});
+
+/* ---------------------------
+   Linking Words — Paraphrase Starters
+--------------------------- */
+$('#playPara').addEventListener('click', ()=>{
+  let idx = 0, good=0;
+  function draw(){
+    const item = paraphraseStarters[idx];
+    modalTitle.textContent = "Paraphrase Starters (Band-7)";
+    modalBody.innerHTML = `
+      <p>Rewrite to avoid weak openings.</p>
+      <div class="pill">Weak:</div>
+      <div style="border:1px solid var(--line);padding:10px;border-radius:10px;margin:6px 0">${item.bad}</div>
+      <label><small>Your rewrite</small></label>
+      <textarea id="pp"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn success" id="chkP">Check</button>
+        <button class="btn" id="modelP">Show model</button>
+      </div>
+      <div id="pfb" class="hint" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:12px">Item ${idx+1} of ${paraphraseStarters.length} · Good: <b>${good}</b></div>
+    `;
+    $('#chkP').onclick=()=>{
+      const s=$('#pp').value.toLowerCase();
+      const weak = /^there (is|are)|^it is/.test(s.trim());
+      $('#pfb').innerHTML = !weak ? `<span class="ok">Much stronger.</span>`:`<span class="bad">Still starts weak—avoid “there is/are / it is”.</span>`;
+      if(!weak){good++; setTimeout(()=>{idx++; if(idx<paraphraseStarters.length){draw()} else end();},600);}
+    };
+    $('#modelP').onclick=()=>$('#pfb').innerHTML = `<b>Model:</b> ${item.good}`;
+  }
+  function end(){ $('#modalBody').innerHTML = `<p>Nice. Strong subject + verb beats dummy subjects for clarity.</p>`}
+  draw(); modal.showModal(); injectTimerIfStrict(4*60);
+});
+
+/* ---------------------------
+   TASK 1 — SECTORS Stepper
+--------------------------- */
+let lastChart = charts[0];
+
+$('#openStepper').addEventListener('click', ()=>{
+  lastChart = charts[Math.floor(Math.random()*charts.length)];
+  const notes = {type:lastChart.type, units:lastChart.unit, range:"", comps:[], trends:"", outliers:"", refs:[], overview:""};
+  let step = 0;
+
+  function render(){
+    modalTitle.textContent = "SECTORS — " + lastChart.title;
+    const steps = [
+      renderType, renderRangeUnits, renderComparatives, renderTrends, renderOutliers, renderRefs, renderSynthesis
+    ];
+    modalBody.innerHTML = steps[step]();
+    wire();
+  }
+
+  function chartPreview(){
+    if(lastChart.type==="line"){
+      return `
+        <div class="hint"><b>Preview (textual):</b> series by ${lastChart.unit} — years ${lastChart.years.join(", ")}.</div>
+        ${Object.entries(lastChart.series).map(([k,v])=>`<div>• ${k}: ${v.join(" → ")}</div>`).join("")}
+      `;
+    } else if(lastChart.type==="bar"){
+      return `<div class="hint"><b>Preview:</b> ${lastChart.categories.map((c,i)=>`${c}: ${lastChart.values[i]}%`).join(" · ")}</div>`;
+    } else {
+      return `<div class="hint"><b>Preview:</b> ${lastChart.rows.map(r=>`${r.mode}: ${r.share}%`).join(" · ")}</div>`;
+    }
+  }
+
+  function renderType(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">S — Select type</span></p>
+      <div class="row">
+        ${["line","bar","table","process","map","mixed"].map(x=>`<label><input type="radio" name="ctype" value="${x}" ${x===lastChart.type?"checked":""}/> ${x}</label>`).join("")}
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderRangeUnits(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">E — Establish units & range</span></p>
+      <div class="row">
+        <div><label><small>Units</small></label><input type="text" id="units" value="${lastChart.unit}"></div>
+        <div><label><small>Range (e.g., 0–100%)</small></label><input type="text" id="range" placeholder="e.g., 0–100%"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderComparatives(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">C — Comparatives</span> Note one or two clear comparisons.</p>
+      <textarea id="comps" placeholder="e.g., Europe > Asia in all years; Country C spends the most."></textarea>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderTrends(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">T — Trends overall</span> (↑ ↓ ↔, steady/volatile)</p>
+      <textarea id="trends" placeholder="e.g., all regions rise; Africa rises fastest from a low base."></textarea>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderOutliers(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">O — Outliers/oddities</span></p>
+      <textarea id="outl" placeholder="e.g., small dip in 2009; one category far higher."></textarea>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderRefs(){
+    return `
+      ${chartPreview()}
+      <p><span class="pill">R — References (key numbers)</span></p>
+      <textarea id="refs" placeholder="e.g., Europe 86% vs Africa 40% in 2020; Country C 26%."></textarea>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn" id="next">Next</button>
+      </div>
+    `;
+  }
+  function renderSynthesis(){
+    const autoOverview = suggestOverview(lastChart);
+    return `
+      <p><span class="pill">S — Synthesize overview</span></p>
+      <textarea id="syn" placeholder="Write a one-sentence overview.">${autoOverview}</textarea>
+      <div class="hint">Tip: No numbers here; just the big picture.</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="prev">Back</button>
+        <button class="btn success" id="finish">Build Notes & Outline</button>
+      </div>
+    `;
+  }
+
+  function wire(){
+    $('#prev') && ($('#prev').onclick = ()=>{ step=Math.max(0,step-1); render(); });
+    $('#next') && ($('#next').onclick = ()=>{
+      if(step===0){ notes.type = document.querySelector('input[name="ctype"]:checked').value; }
+      if(step===1){ notes.units=$('#units').value; notes.range=$('#range').value; }
+      if(step===2){ notes.comps=$('#comps').value.split(/;\s*|\n/).filter(Boolean); }
+      if(step===3){ notes.trends=$('#trends').value; }
+      if(step===4){ notes.outliers=$('#outl').value; }
+      if(step===5){ notes.refs=$('#refs').value.split(/;\s*|\n/).filter(Boolean); }
+      step++; render();
+    });
+    $('#finish') && ($('#finish').onclick = ()=>{
+      notes.overview=$('#syn').value;
+      localStorage.setItem('t1Notes', JSON.stringify({chart:lastChart, notes}));
+      const outline = buildOutline(notes, lastChart);
+      const noteSheet = `
+        <div class="flash">
+          <h4>Note Sheet</h4>
+          <div><b>Type:</b> ${notes.type}</div>
+          <div><b>Units/Range:</b> ${notes.units}${notes.range? " · "+notes.range:""}</div>
+          <div><b>Comparatives:</b> <ul>${notes.comps.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+          <div><b>Trends:</b> ${notes.trends||"—"}</div>
+          <div><b>Outliers:</b> ${notes.outliers||"—"}</div>
+          <div><b>Key numbers:</b> <ul>${notes.refs.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+          <div><b>Overview:</b> ${notes.overview}</div>
+        </div>`;
+      $('#modalBody').innerHTML = noteSheet + outline;
+      bumpChecklist();
+    });
+  }
+
+  render(); modal.showModal(); injectTimerIfStrict(8*60);
+});
+
+function bumpChecklist(){
+  const prev = JSON.parse(localStorage.getItem('forgeState')||'{}');
+  const [done,total] = (prev.checklists||'0/0').split('/').map(x=>parseInt(x||0));
+  const s = { ...prev, checklists: `${done+1}/${Math.max(total,4)}` };
+  localStorage.setItem('forgeState', JSON.stringify(s));
+  setKPI('kpiCheck', s.checklists);
+}
+function suggestOverview(c){
+  if(c.type==="line"){
+    return "Overall, internet use rose in all regions, with Europe remaining the highest and Africa growing the fastest from a low base.";
+  } else if(c.type==="bar"){
+    const maxi = c.values.indexOf(Math.max(...c.values));
+    return `Overall, ${c.categories[maxi]} spent the largest share of income on food, while the others were lower by comparison.`;
+  } else {
+    const top = c.rows.slice().sort((a,b)=>b.share-a.share)[0];
+    return `Overall, ${top.mode} accounted for the largest proportion of trips, and active modes remained minor.`;
+  }
+}
+function buildOutline(notes, chart){
+  return `
+    <div style="margin-top:14px" class="flash">
+      <h4>Outline (Intro → Overview → Details 1–2)</h4>
+      <ol>
+        <li><b>Intro:</b> The ${notes.type||chart.type} ${chart.title.toLowerCase()} is measured in ${notes.units}.</li>
+        <li><b>Overview:</b> ${notes.overview}</li>
+        <li><b>Detail 1:</b> ${notes.comps[0]||"Group the higher categories first; anchor with one number."}</li>
+        <li><b>Detail 2:</b> ${notes.comps[1]||"Describe the lower or slower group; include start/end or peaks."}</li>
+      </ol>
+      <button class="btn small" id="copyOutline">Copy Outline</button>
+    </div>
+  `;
+}
+
+/* ---------------------------
+   TASK 1 — Overview Builder
+--------------------------- */
+$('#openOverview').addEventListener('click', ()=>{
+  const c = lastChart;
+  modalTitle.textContent = "Overview Builder (no numbers)";
+  modalBody.innerHTML = `
+    <div class="hint"><b>Chart:</b> ${c.title} (${c.unit})</div>
+    <label><small>Choose a frame</small></label>
+    <select id="ovFrame">
+      <option value="rise_vs_stable">Overall, X rose while Y remained comparatively stable.</option>
+      <option value="leader_follower">Overall, A consistently led, whereas B lagged behind.</option>
+      <option value="fastest_growth">Overall, all categories increased, with X growing the fastest.</option>
+      <option value="share_dominant">Overall, one category dominated and the others were smaller.</option>
+    </select>
+    <label style="margin-top:10px"><small>Insert labels (comma-separated)</small></label>
+    <input id="ovLabels" placeholder="e.g., Europe, Asia, Africa">
+    <label style="margin-top:10px"><small>Your overview</small></label>
+    <textarea id="ovText"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn success" id="makeOv">Generate</button>
+      <button class="btn" id="saveOv">Save to Drafts</button>
+    </div>
+    <div id="ovFb" class="hint" style="margin-top:10px"></div>
+  `;
+  $('#makeOv').onclick=()=>{
+    const f=$('#ovFrame').value;
+    const labels = $('#ovLabels').value.split(',').map(s=>s.trim()).filter(Boolean);
+    let s="";
+    if(f==="rise_vs_stable"){ s=`Overall, ${labels[0]||"the leading group"} rose, while ${labels[1]||"the others"} remained comparatively stable.`}
+    if(f==="leader_follower"){ s=`Overall, ${labels[0]||"the top category"} consistently led, whereas ${labels[1]||"the lower group"} lagged behind.`}
+    if(f==="fastest_growth"){ s=`Overall, all categories increased, with ${labels[0]||"one group"} growing the fastest.`}
+    if(f==="share_dominant"){ s=`Overall, ${labels[0]||"one mode"} dominated the distribution and the remaining categories were smaller.`}
+    $('#ovText').value = s;
+    $('#ovFb').innerHTML = `<span class="ok">Overview generated.</span>`;
+  };
+  $('#saveOv').onclick=()=>{
+    const text = $('#ovText').value.trim();
+    if(!text){ $('#ovFb').innerHTML = `<span class="bad">Write something first.</span>`; return; }
+    saveDraft(text, "Task 1 — Overview");
+    updateKPIsFromText(text);
+    $('#ovFb').innerHTML = `<span class="ok">Saved.</span>`;
+    bumpChecklist();
+  };
+  modal.showModal(); injectTimerIfStrict(3*60);
+});
+
+/* ---------------------------
+   TASK 1 — Detail Coach
+--------------------------- */
+$('#openDetail').addEventListener('click', ()=>{
+  const c = lastChart;
+  modalTitle.textContent = "Detail Paragraph Coach";
+  const groups = suggestGroups(c);
+  modalBody.innerHTML = `
+    <div class="hint"><b>Chart:</b> ${c.title} (${c.unit})</div>
+    <div class="row">
+      <div>
+        <label><small>Group 1 (higher/faster)</small></label>
+        <textarea id="g1">${groups.g1}</textarea>
+      </div>
+      <div>
+        <label><small>Group 2 (lower/slower)</small></label>
+        <textarea id="g2">${groups.g2}</textarea>
+      </div>
+    </div>
+    <label style="margin-top:10px"><small>Key numbers to anchor</small></label>
+    <textarea id="knums" placeholder="e.g., Europe 86% vs Africa 40% in 2020"></textarea>
+    <label><small>Paragraph draft</small></label>
+    <textarea id="detText"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn success" id="buildDet">Build</button>
+      <button class="btn" id="saveDet">Save to Drafts</button>
+    </div>
+    <div id="detFb" class="hint" style="margin-top:10px"></div>
+  `;
+  $('#buildDet').onclick=()=>{
+    const p = `At the start, ${$('#g1').value.trim()}. By the end, ${$('#g2').value.trim()}. Key figures include ${$('#knums').value.trim()||"the top and bottom values"}.`;
+    $('#detText').value = p;
+    $('#detFb').innerHTML = `<span class="ok">Draft built. Add specific numbers and comparisons.</span>`;
+  };
+  $('#saveDet').onclick=()=>{
+    const t = $('#detText').value.trim();
+    if(!t){ $('#detFb').innerHTML = `<span class="bad">Write something first.</span>`; return; }
+    saveDraft(t,"Task 1 — Detail");
+    updateKPIsFromText(t);
+    $('#detFb').innerHTML = `<span class="ok">Saved.</span>`;
+  };
+  modal.showModal(); injectTimerIfStrict(6*60);
+});
+function suggestGroups(c){
+  if(c.type==="line"){
+    return { g1:"the more connected regions (e.g., Europe)", g2:"the lower but catching-up region(s) (e.g., Africa)"};
+  } else if(c.type==="bar"){
+    const order = c.categories.map((name,i)=>({name,val:c.values[i]})).sort((a,b)=>b.val-a.val);
+    return { g1:`the higher spenders such as ${order.slice(0,2).map(o=>o.name).join(" and ")}`, g2:`the remaining countries at lower levels` };
+  } else {
+    const top = c.rows.slice().sort((a,b)=>b.share-a.share)[0].mode;
+    return { g1:`the dominant mode (${top})`, g2:`the minor modes` };
+  }
+}
+
+/* ---------------------------
+   NEW: TASK 1 — Mini Writer
+--------------------------- */
+$('#openMini').addEventListener('click', ()=>{
+  const pack = JSON.parse(localStorage.getItem('t1Notes')||'null');
+  if(!pack){
+    modalTitle.textContent = "Mini Writer";
+    modalBody.innerHTML = `<p class="hint">Run the <b>SECTORS</b> stepper first to capture notes, then come back.</p>`;
+    modal.showModal(); return;
+  }
+  const {chart, notes} = pack;
+  modalTitle.textContent = "Task 1 Mini Writer — " + chart.title;
+  modalBody.innerHTML = `
+    <div class="hint">Build a 150–190-word report from your notes. Edit anything before saving.</div>
+    <div class="row">
+      <div><label><small>Intro (paraphrase prompt)</small></label><textarea id="mwIntro"></textarea></div>
+      <div><label><small>Overview (no numbers)</small></label><textarea id="mwOv">${notes.overview||""}</textarea></div>
+    </div>
+    <div class="row">
+      <div><label><small>Detail 1 (higher/faster group + 1–2 numbers)</small></label><textarea id="mwD1"></textarea></div>
+      <div><label><small>Detail 2 (lower/slower group + 1–2 numbers)</small></label><textarea id="mwD2"></textarea></div>
+    </div>
+    <label><small>Key numbers (click to insert):</small></label>
+    <div id="mwNums">${(notes.refs||[]).map(r=>`<button class="btn small" data-num="${r.replace(/"/g,'&quot;')}">${r}</button>`).join(" ")}</div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn success" id="mwFill">Fill with Suggestions</button>
+      <button class="btn" id="mwAssemble">Assemble →</button>
+      <button class="btn" id="mwCopy">Copy</button>
+      <button class="btn" id="mwSave">Save Draft</button>
+    </div>
+    <label style="margin-top:10px"><small>Full report</small></label>
+    <textarea id="mwFull"></textarea>
+    <div id="mwFb" class="hint" style="margin-top:6px"></div>
+  `;
+  // number chips insert
+  $$('#mwNums .btn.small').forEach(b=>{
+    b.onclick=()=>{
+      const s = b.dataset.num;
+      const target = $('#mwD1').value.trim().length <= $('#mwD2').value.trim().length ? $('#mwD1') : $('#mwD2');
+      target.value = (target.value + ' ' + s).trim();
+    };
+  });
+  $('#mwFill').onclick=()=>{
+    $('#mwIntro').value = `The ${notes.type} chart shows ${chart.title.toLowerCase()} in ${notes.units}${notes.range?` across ${notes.range}`:""}.`;
+    $('#mwD1').value = notes.comps[0] || "The higher group showed consistently greater values.";
+    $('#mwD2').value = notes.comps[1] || "By contrast, the lower group remained smaller but sometimes grew.";
+    $('#mwFb').innerHTML = `<span class="ok">Suggested lines inserted. Add precise numbers.</span>`;
+  };
+  $('#mwAssemble').onclick=()=>{
+    const full = [$('#mwIntro').value.trim(), $('#mwOv').value.trim(), $('#mwD1').value.trim(), $('#mwD2').value.trim()].filter(Boolean).join(' ');
+    $('#mwFull').value = full;
+    const n = countWords(full);
+    $('#mwFb').innerHTML = `Words: <b>${n}</b> · TTR: <b>${ttr(full).toFixed(2)}</b> ${n<150?'<span class="warn">(+ add detail)</span>': n>200?'<span class="warn">(- trim)</span>':'<span class="ok">✓ length</span>'}`;
+  };
+  $('#mwCopy').onclick=()=>{ navigator.clipboard?.writeText($('#mwFull').value); $('#mwFb').innerHTML = `<span class="ok">Copied.</span>`; }
+  $('#mwSave').onclick=()=>{
+    const txt = $('#mwFull').value.trim();
+    if(!txt){ $('#mwFb').innerHTML = `<span class="bad">Assemble first.</span>`; return; }
+    saveDraft(txt,"Task 1 — Mini Writer");
+    updateKPIsFromText(txt);
+    $('#mwFb').innerHTML = `<span class="ok">Saved.</span>`;
+  };
+  modal.showModal(); injectTimerIfStrict(12*60);
+});
+
+/* ---------------------------
+   TASK 2 — Question type
+--------------------------- */
+$('#openQType').addEventListener('click', ()=>{
+  const q = task2Prompts[Math.floor(Math.random()*task2Prompts.length)];
+  modalTitle.textContent = "Question Classifier";
+  modalBody.innerHTML = `
+    <p style="border:1px solid var(--line);padding:10px;border-radius:10px">${q.text}</p>
+    <div class="row">
+      ${["opinion","discuss","advantages-disadvantages","problem-solution","two-part"].map(t=>`<button class="btn small" data-t="${t}">${t}</button>`).join("")}
+    </div>
+    <div id="qfb" class="hint" style="margin-top:10px"></div>
+  `;
+  $$('#modalBody .btn.small').forEach(b=>{
+    b.onclick=()=>{
+      const ok = b.dataset.t === q.type || (q.type==="advantages-disadvantages" && b.dataset.t==="advantages-disadvantages");
+      $('#qfb').innerHTML = ok? `<span class="ok">Correct.</span>`:`<span class="bad">Not this one.</span>`;
+    }
+  });
+  modal.showModal(); injectTimerIfStrict(3*60);
+});
+
+/* ---------------------------
+   TASK 2 — Plan
+--------------------------- */
+$('#openPlan').addEventListener('click', ()=>{
+  modalTitle.textContent = "Thesis & Plan (PERC)";
+  const q = task2Prompts.find(x=>x.type!=="discuss") || task2Prompts[0];
+  modalBody.innerHTML = `
+    <p class="hint"><b>Prompt:</b> ${q.text}</p>
+    <div class="row">
+      <div><label><small>Position (clear)</small></label><textarea id="pos"></textarea></div>
+      <div><label><small>Reasons (2–3 bullets)</small></label><textarea id="reas" placeholder="- reason 1
+- reason 2"></textarea></div>
+    </div>
+    <label><small>Refute the other side (one sentence)</small></label>
+    <textarea id="ref"></textarea>
+    <label><small>Conclusion (no new ideas)</small></label>
+    <textarea id="conc"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn success" id="buildPlan">Build Outline</button>
+      <button class="btn" id="savePlan">Save</button>
+    </div>
+    <div id="planOut" style="margin-top:10px"></div>
+  `;
+  $('#buildPlan').onclick=()=>{
+    const out = `
+      <div class="flash">
+        <h4>Outline</h4>
+        <ol>
+          <li>Intro: paraphrase + thesis → ${$('#pos').value||'state your clear position'}.</li>
+          <li>BP1: ${($('#reas').value.split('\n').filter(x=>x.trim().startsWith('-'))[0]||'- reason 1').replace('-', '')} → example/evidence.</li>
+          <li>BP2: ${($('#reas').value.split('\n').filter(x=>x.trim().startsWith('-'))[1]||'- reason 2').replace('-', '')} → example/evidence.</li>
+          <li>Counter: ${$('#ref').value||'acknowledge the other view briefly and refute logically'}.</li>
+          <li>Conclusion: ${$('#conc').value||'summarise and restate position without new ideas'}.</li>
+        </ol>
+      </div>
+    `;
+    $('#planOut').innerHTML = out;
+  };
+  $('#savePlan').onclick=()=>{
+    const t = `Thesis: ${$('#pos').value}\nReasons:\n${$('#reas').value}\nRefutation: ${$('#ref').value}\nConclusion: ${$('#conc').value}`;
+    saveDraft(t,"Task 2 — Plan");
+    updateKPIsFromText(t);
+    $('#planOut').innerHTML = `<span class="ok">Saved.</span>`;
+  };
+  modal.showModal(); injectTimerIfStrict(8*60);
+});
+
+/* ---------------------------
+   TASK 2 — Paragraph Forge
+--------------------------- */
+$('#openForge').addEventListener('click', ()=>{
+  modalTitle.textContent = "Paragraph Forge (TEE: Topic–Evidence–Explanation)";
+  modalBody.innerHTML = `
+    <label><small>Topic sentence</small></label>
+    <textarea id="teeT"></textarea>
+    <label><small>Evidence / example</small></label>
+    <textarea id="teeE"></textarea>
+    <label><small>Explanation (why it proves the point)</small></label>
+    <textarea id="teeEx"></textarea>
+    <div class="hint">Aim for 90–120 words per body paragraph.</div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn success" id="buildTEE">Build paragraph</button>
+      <button class="btn" id="saveTEE">Save as Draft</button>
+    </div>
+    <label style="margin-top:10px"><small>Paragraph</small></label>
+    <textarea id="teeOut"></textarea>
+    <div id="teeFb" class="hint" style="margin-top:10px"></div>
+  `;
+  $('#buildTEE').onclick=()=>{
+    const p = `${$('#teeT').value.trim()} ${$('#teeE').value.trim()} ${$('#teeEx').value.trim()}`;
+    $('#teeOut').value = p;
+    const n = countWords(p);
+    $('#teeFb').innerHTML = `Words: <b>${n}</b>. ${n<70?'<span class="warn">Add development.</span>': n>150?'<span class="warn">Trim a little.</span>':'<span class="ok">Good length.</span>'}`;
+  };
+  $('#saveTEE').onclick=()=>{
+    const t = $('#teeOut').value.trim();
+    if(!t){ $('#teeFb').innerHTML = `<span class="bad">Build it first.</span>`; return; }
+    saveDraft(t,"Task 2 — Paragraph");
+    updateKPIsFromText(t);
+    $('#teeFb').innerHTML = `<span class="ok">Saved.</span>`;
+  };
+  modal.showModal(); injectTimerIfStrict(12*60);
+});
+
+/* ---------------------------
+   Review — Flashcards + Checklist
+--------------------------- */
+const reviewDeck = [
+  {q:"Use one sentence to state an overview for Task 1. What should it avoid?", a:"Avoid numbers; summarise the main pattern(s)."},
+  {q:"How many main reasons do you usually develop in Task 2?", a:"Two (sometimes three) well-developed reasons."},
+  {q:"What is the 3L Rule for linkers?", a:"Limit (2–3 per paragraph), Label (match function), Locate (first/last sentence)."},
+  {q:"What does PERC stand for?", a:"Position, Evidence per reason, Refute, Conclude."},
+];
+
+$('#openReview').addEventListener('click', ()=>{
+  let i=0;
+  function draw(){
+    const c = reviewDeck[i];
+    modalTitle.textContent = "Spaced Review (Quick Cards)";
+    modalBody.innerHTML = `
+      <div class="flash">
+        <h4>Q${i+1}. ${c.q}</h4>
+        <button class="btn small" id="reveal">Reveal</button>
+        <div id="ans" style="margin-top:8px"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="prevR" ${i===0?'disabled':''}>Back</button>
+        <button class="btn" id="nextR">${i===reviewDeck.length-1?'Done':'Next'}</button>
+      </div>
+    `;
+    $('#reveal').onclick=()=>$('#ans').innerHTML = `<div class="pill">${c.a}</div>`;
+    $('#prevR').onclick=()=>{i=Math.max(0,i-1); draw();}
+    $('#nextR').onclick=()=>{ if(i<reviewDeck.length-1){i++; draw();} else { finish(); } }
+  }
+  function finish(){
+    const prev = JSON.parse(localStorage.getItem('forgeState')||'{}');
+    const s = { ...prev, review: Math.max(0,(prev.review||1)-1) };
+    localStorage.setItem('forgeState', JSON.stringify(s));
+    setKPI('kpiReview', s.review);
+    $('#modalBody').innerHTML = `<p>Review complete for today. ✅</p>`;
+  }
+  draw(); modal.showModal(); injectTimerIfStrict(3*60);
+});
+
+$('#openChecklist').addEventListener('click', ()=>{
+  const list = [
+    {k:"t1_overview", label:"Task 1 — Overview present (no numbers)"},
+    {k:"t1_features", label:"Task 1 — All main features covered (no invented reasons)"},
+    {k:"cohesion", label:"Logical progression + limited, accurate linkers"},
+    {k:"lexical", label:"Topic-appropriate words; minimal repetition"},
+    {k:"gra", label:"Range of complex forms with mostly accurate control"}
+  ];
+  const saved = JSON.parse(localStorage.getItem('checklist')||'{}');
+  modalTitle.textContent = "Band-7 Checklist";
+  modalBody.innerHTML = `
+    ${list.map(it=>`<label style="display:block;margin:6px 0"><input type="checkbox" data-k="${it.k}" ${saved[it.k]?'checked':''}/> ${it.label}</label>`).join("")}
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn success" id="saveChk">Save</button>
+    </div>
+    <div id="chkFb" class="hint" style="margin-top:8px"></div>
+  `;
+  $('#saveChk').onclick=()=>{
+    const sel = {};
+    $$('#modalBody input[type="checkbox"]').forEach(c=>sel[c.dataset.k]=c.checked);
+    localStorage.setItem('checklist', JSON.stringify(sel));
+    const count = Object.values(sel).filter(Boolean).length;
+    const prev = JSON.parse(localStorage.getItem('forgeState')||'{}');
+    const s = { ...prev, checklists:`${count}/${Object.keys(sel).length}` };
+    localStorage.setItem('forgeState', JSON.stringify(s));
+    setKPI('kpiCheck', s.checklists);
+    $('#chkFb').innerHTML = `<span class="ok">Checklist saved (${s.checklists}).</span>`;
+  };
+  modal.showModal();
+});
+
+/* ---------------------------
+   Analytics
+--------------------------- */
+$('#openAnalytics').addEventListener('click', ()=>{
+  modalTitle.textContent = "Analytics";
+  modalBody.innerHTML = `
+    <label><small>Paste your essay (Task 1 or 2)</small></label>
+    <textarea id="anText"></textarea>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <button class="btn success" id="runAn">Analyse</button>
+    </div>
+    <div id="anOut"></div>
+  `;
+  $('#runAn').onclick=()=>{
+    const t = $('#anText').value;
+    const nWords = countWords(t);
+    const ttri = ttr(t);
+    const sents = sentenceSplit(t);
+    const avgLen = Math.round(nWords/Math.max(1,sents.length));
+    const ls = linkerStats(t);
+    const div = Object.keys(ls).length;
+    const out = `
+      <div class="flash">
+        <h4>Results</h4>
+        <div>Words: <b>${nWords}</b></div>
+        <div>Sentences: <b>${sents.length}</b> · Avg length: <b>${avgLen}</b></div>
+        <div>Lexical variety (TTR): <b>${ttri.toFixed(2)}</b> <span class="hint">(guide ~0.45–0.60 for 250 words)</span></div>
+        <div>Linker diversity: <b>${div}</b> types</div>
+      </div>
+    `;
+    $('#anOut').innerHTML = out;
+  };
+  modal.showModal();
+});
+
+/* ---------------------------
+   Settings
+--------------------------- */
+$('#toggleFont').addEventListener('click', ()=>{
+  const root = document.documentElement;
+  const current = getComputedStyle(root).getPropertyValue('--font').trim();
+  const alt = '"Georgia","Garamond",serif';
+  root.style.setProperty('--font', current.includes('Times') ? alt : '"Times New Roman","Nimbus Roman","Liberation Serif","Times","Merriweather",serif');
+});
+
+$('#resetData').addEventListener('click', ()=>{
+  localStorage.removeItem('forgeState');
+  localStorage.removeItem('drafts');
+  localStorage.removeItem('checklist');
+  localStorage.removeItem('t1Notes');
+  setKPI('kpiCheck','0/0'); setKPI('kpiWords',0); setKPI('kpiLex','—'); setKPI('kpiReview',0);
+  alert('Data cleared.');
+});
+
+/* ---------------------------
+   Save drafts (shared)
+--------------------------- */
+function saveDraft(text, type){
+  const drafts = JSON.parse(localStorage.getItem('drafts')||'[]');
+  drafts.push({text, type, ts: Date.now()});
+  localStorage.setItem('drafts', JSON.stringify(drafts));
+}
+
+/* Copy outline (delegated) */
+document.addEventListener('click', (e)=>{
+  if(e.target && e.target.id==='copyOutline'){
+    const txt = e.target.closest('.flash').innerText;
+    navigator.clipboard?.writeText(txt);
+    e.target.textContent = "Copied";
+    setTimeout(()=>e.target.textContent="Copy Outline",800);
+  }
+});
+</script>
+</body>
+</html>
